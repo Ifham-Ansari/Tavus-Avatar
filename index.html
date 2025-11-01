@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tavus Live Avatar</title>
+  <style>
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      font-family: Arial, sans-serif;
+      background: #f4f4f9;
+      text-align: center;
+    }
+    button {
+      margin-bottom: 20px;
+      padding: 12px 25px;
+      font-size: 18px;
+      cursor: pointer;
+      border: none;
+      border-radius: 5px;
+      background-color: #4CAF50;
+      color: white;
+    }
+    iframe {
+      width: 80%;
+      max-width: 900px;
+      height: 500px;
+      border: none;
+      border-radius: 10px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.3);
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <h1>🎥 Tavus Live Avatar</h1>
+  <button id="startBtn">Start Conversation</button>
+  <iframe id="avatarFrame" allow="camera; microphone; autoplay"></iframe>
+
+  <script>
+    const startBtn = document.getElementById("startBtn");
+    const avatarFrame = document.getElementById("avatarFrame");
+
+    startBtn.addEventListener("click", async () => {
+      try {
+        const res = await fetch("http://127.0.0.1:5000/conversation");
+        const data = await res.json();
+
+        if (data.error) {
+          alert("Error: " + data.error);
+          return;
+        }
+
+        if (data.conversation_url) {
+          avatarFrame.src = data.conversation_url;
+          avatarFrame.style.display = "block";
+          startBtn.style.display = "none"; // hide button after starting
+        } else {
+          alert("Failed to get conversation URL.");
+          console.error(data);
+        }
+      } catch (err) {
+        console.error(err);
+        alert("Failed to start conversation. Check console.");
+      }
+    });
+  </script>
+</body>
+</html>
